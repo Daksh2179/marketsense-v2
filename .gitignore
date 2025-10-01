@@ -14,6 +14,8 @@ out/
 .env.development.local
 .env.test.local
 .env.production.local
+.env.development
+.env.production
 
 # Logs
 logs/
@@ -55,3 +57,8 @@ ENV/
 *.pem
 *.key
 serverless.yml
+
+# Temporary files
+*.tmp
+*.swp
+"@ | Out-File -FilePath .gitignore -Encoding UTF8
