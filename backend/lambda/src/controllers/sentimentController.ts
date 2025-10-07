@@ -5,7 +5,7 @@ import { CompanyModel } from '../models/Company';
 import { SentimentService } from '../services/sentimentService';
 import { DataIngestionService } from '../services/dataIngestionService';
 import { logger } from '../utils/logger';
-import { GeminiService } from '../services/geminiService';
+import huggingfaceService from '../services/huggingfaceService';
 
 export const sentimentController = {
   /**
@@ -287,7 +287,14 @@ getHeadlinesWithSentiment: async (req: Request, res: Response): Promise<void> =>
       logger.info(`Generating AI insights for ${ticker} with ${headlineTexts.length} headlines`);
       
       // Use the new method with better error handling
-      aiInsights = await GeminiService.generateAIInsights(ticker, headlineTexts);
+      const aiAnalysis = await huggingfaceService.analyzeMarketSentiment(headlineTexts);
+      const aiInsights = {
+        positiveSummary: [aiAnalysis.summary],
+        negativeSummary: aiAnalysis.riskFactors,
+        overallSentiment: aiAnalysis.sentiment === 'bullish' ? 1 : aiAnalysis.sentiment === 'bearish' ? -1 : 0,
+        keyThemes: aiAnalysis.keyPoints.map(point => ({ theme: point, sentiment: aiAnalysis.confidence })),
+        marketImpact: aiAnalysis.recommendations.join('; ')
+};
       
       logger.info(`AI insights generated - sentiment: ${aiInsights.overallSentiment}`);
     } else {

@@ -5,7 +5,7 @@ import { CompanyModel } from '../models/Company';
 import { SentimentService } from '../services/sentimentService';
 import { DataIngestionService } from '../services/dataIngestionService';
 import { logger } from '../utils/logger';
-import { GeminiService } from '../services/geminiService';
+import huggingfaceService from '../services/huggingfaceService';
 
 export const sentimentController = {
   /**
@@ -282,7 +282,7 @@ getHeadlinesWithSentiment: async (req: Request, res: Response): Promise<void> =>
     
     // NEW: Use Gemini for intelligent analysis
     const headlineTexts = headlines.map(h => h.headline);
-    const aiAnalysis = await GeminiService.analyzeNews(ticker, headlineTexts);
+    const aiAnalysis = await huggingfaceService.analyzeMarketSentiment(headlineTexts);
     
     // Enhanced response with AI insights
     res.status(200).json({
@@ -296,11 +296,11 @@ getHeadlinesWithSentiment: async (req: Request, res: Response): Promise<void> =>
       })),
       // Add AI-powered insights
       aiInsights: {
-        positiveSummary: aiAnalysis.positiveSummary,
-        negativeSummary: aiAnalysis.negativeSummary,
-        overallSentiment: aiAnalysis.overallSentiment,
-        keyThemes: aiAnalysis.keyThemes,
-        marketImpact: aiAnalysis.marketImpact
+        positiveSummary: aiAnalysis.summary,
+        negativeSummary: `Confidence: ${aiAnalysis.confidence}`,
+        overallSentiment: aiAnalysis.sentiment,
+        keyThemes: aiAnalysis.keyPoints,
+        marketImpact: aiAnalysis.recommendations.join('; ')
       },
       // Keep original sentiment terms for compatibility
       sentimentTerms: SentimentService.extractSentimentTerms(headlines)

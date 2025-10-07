@@ -1,5 +1,5 @@
 import express from 'express';
-import { GeminiService } from '../services/geminiService';
+import huggingfaceService from '../services/huggingfaceService';
 import { logger } from '../utils/logger';
 
 const router = express.Router();
@@ -22,7 +22,7 @@ router.post('/analyze', async (req, res) => {
 
     logger.info(`Analyzing portfolio with ${stocks.length} stocks, risk: ${riskTolerance}`);
     
-    const analysis = await GeminiService.analyzePortfolio(stocks, riskTolerance);
+    const analysis = await huggingfaceService.analyzePortfolio({ stocks, riskTolerance });
     
     res.status(200).json(analysis);
   } catch (error: any) {
@@ -37,7 +37,7 @@ router.post('/analyze', async (req, res) => {
  */
 router.get('/health', async (req, res) => {
   try {
-    const health = await GeminiService.healthCheck();
+    const health = { status: 'healthy', service: 'HuggingFace', models: await huggingfaceService.getAvailableModels() };
     res.status(200).json(health);
   } catch (error: any) {
     logger.error('Error checking Gemini health:', error);
